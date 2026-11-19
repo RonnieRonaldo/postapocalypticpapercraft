@@ -1,4 +1,10 @@
 const PRODUCTS = Object.freeze({
+  warhammer: {
+    priceId: 'pri_01m7sqnp23y6xnvfbfd5kdf5xm',
+    productId: 'pro_01m7sqm8z3y77jcfg3jty3hptx',
+    title: 'Warhammer Gothic Cathedral Ruins – Six Diorama Designs',
+    files: { bundle: ['warhammer-gothic-cathedral-ruins.zip', 'warhammer-gothic-cathedral-ruins.zip'] }
+  },
   box: {
     priceId: 'pri_01m5wafsm0a25dwx72xhvf0cx3',
     productId: 'pro_01m5wacs28dn9tjjcka49ggtq7',
@@ -77,7 +83,7 @@ async function paddleTransaction(env,id){
 function html(s){return new Response(s,{headers:{...NO_STORE,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"}})}
 async function entitlement(req,env){const token=cookies(req).postapo_access;if(!token||!/^[0-9a-f]{64}$/.test(token))return null;const hash=await sha256(token);return env.DB.prepare(`SELECT o.id,o.paddle_transaction_id,o.product_id FROM download_tokens t JOIN orders o ON o.id=t.order_id WHERE t.token_hash=? AND t.revoked_at IS NULL AND t.expires_at > datetime('now') AND o.payment_status='completed' LIMIT 1`).bind(hash).first();}
 
-const RECOVERY_URLS=Object.freeze({box:'https://postapocalypticpapercraft.com/gas-station-box.html',deluxe:'https://postapocalypticpapercraft.com/abandoned-gas-station-deluxe.html',gothic:'https://postapocalypticpapercraft.com/gothic-horror-papercraft.html'});
+const RECOVERY_URLS=Object.freeze({warhammer:'https://postapocalypticpapercraft.com/warhammer-diorama.html',box:'https://postapocalypticpapercraft.com/gas-station-box.html',deluxe:'https://postapocalypticpapercraft.com/abandoned-gas-station-deluxe.html',gothic:'https://postapocalypticpapercraft.com/gothic-horror-papercraft.html'});
 async function recoveryCreate(env,product,nonce){
  const r=await fetch('https://api.paddle.com/transactions',{method:'POST',headers:{Authorization:`Bearer ${env.PADDLE_RECOVERY_API_KEY}`,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({items:[{price_id:PRODUCTS[product].priceId,quantity:1}],collection_mode:'automatic',checkout:{url:RECOVERY_URLS[product]},custom_data:{website:'postapocalypticpapercraft.com',product,postapo_checkout_nonce:nonce}})});
  if(!r.ok){console.error('Recovery create failed',r.status);return null;}
@@ -145,7 +151,7 @@ async function handle(req,env){
     const file=product?.files[path.slice('/api/file/'.length)];
     if(!file)return json({error:'not found'},404);
     const obj=await env.DOWNLOADS.get(file[0]);if(!obj)return json({error:'file missing in R2'},404);
-    return new Response(obj.body,{headers:{...NO_STORE,'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${file[1]}"`}});
+    return new Response(obj.body,{headers:{...NO_STORE,'Content-Type':file[1].endsWith('.zip')?'application/zip':'application/pdf','Content-Disposition':`attachment; filename="${file[1]}"`}});
   }
   if(path==='/downloads'&&req.method==='GET'){
     const access=await entitlement(req,env);
@@ -153,7 +159,7 @@ async function handle(req,env){
     const product=Object.values(PRODUCTS).find(p=>p.productId===access.product_id);
     if(!product)return json({error:'product unavailable'},403);
     const safeTitle=product.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-    return html(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Papercraft Downloads</title><meta name="robots" content="noindex,nofollow"><style>body{font:17px system-ui;background:#171717;color:#f4ede4;max-width:740px;margin:8vh auto;padding:24px}a.file{display:block;margin:16px 0;padding:20px;border:1px solid #b96839;border-radius:12px;color:#fff;text-decoration:none;background:#30241e}small{color:#bbb}h1{color:#f6ad6c}</style><h1>Your ${safeTitle}</h1><p>Thank you for your purchase. Download any or all of your three PDF files.</p><a class="file" href="/api/file/a4">Download A4 model PDF</a><a class="file" href="/api/file/us">Download US Letter model PDF</a><a class="file" href="/api/file/guide">Download How-To PDF</a><small>Access is valid for seven days in this browser. Save your files after downloading.</small><p><a style="color:#f6ad6c" href="/">Back to website</a></p></html>`);
+    return html(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Papercraft Downloads</title><meta name="robots" content="noindex,nofollow"><style>body{font:17px system-ui;background:#171717;color:#f4ede4;max-width:740px;margin:8vh auto;padding:24px}a.file{display:block;margin:16px 0;padding:20px;border:1px solid #b96839;border-radius:12px;color:#fff;text-decoration:none;background:#30241e}small{color:#bbb}h1{color:#f6ad6c}</style><h1>Your ${safeTitle}</h1>${product.files.bundle ? '<p>Thank you for your purchase. Download your complete six-design bundle, then unzip it to access the printable PDFs.</p><a class="file" href="/api/file/bundle">Download the cathedral diorama ZIP bundle</a>' : '<p>Thank you for your purchase. Download any or all of your three PDF files.</p><a class="file" href="/api/file/a4">Download A4 model PDF</a><a class="file" href="/api/file/us">Download US Letter model PDF</a><a class="file" href="/api/file/guide">Download How-To PDF</a>'}<small>Access is valid for seven days in this browser. Save your files after downloading.</small><p><a style="color:#f6ad6c" href="/">Back to website</a></p></html>`);
   }
   if(path.startsWith('/api/'))return json({error:'not found'},404);
   return env.ASSETS.fetch(req);
