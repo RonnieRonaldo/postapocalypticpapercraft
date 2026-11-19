@@ -1,0 +1,22 @@
+WARHAMMER-INTEGRATIE — volledige website op basis van de aangeleverde ZIP
+
+Nieuwe pagina: /warhammer-diorama.html
+Prijs: EUR 6,95. Paddle-prijs: pri_01m7sqnp23y6xnvfbfd5kdf5xm
+Paddle-product: pro_01m7sqm8z3y77jcfg3jty3hptx
+R2-object in bestaande DOWNLOADS-binding: warhammer-gothic-cathedral-ruins.zip
+
+UPLOAD
+1. Bewaar een backup van de huidige website en Worker.
+2. Werk de websitebestanden bij vanuit deze map. Gebruik deze complete versie alleen als de website sinds de aangeleverde bron-ZIP niet verder is gewijzigd.
+3. De betaal/download-Worker moet OOK worden bijgewerkt: wrangler.jsonc gebruikt src/worker.js. Bij handmatig bijwerken in Cloudflare kopieer je de volledige inhoud van src/worker.js naar dezelfde bestaande Worker en deploy je deze. assets/worker.js is een identieke reservekopie. Het oude worker.js in de hoofdmap is ongewijzigd bronmateriaal en is NIET de te gebruiken multi-product Worker.
+4. Bestaande R2/D1-bindingen, routes en secrets behouden. Geen nieuwe secrets nodig.
+5. Controleer op de live pagina dat Paddle de juiste bundel en EUR-prijs toont. Controleer na een echte aankoop dat de ZIP downloadt en uitpakt. Test ook een bestaande productpagina. Eventuele belastingweergave volgt de ingestelde Paddle-prijs.
+
+WIJZIGINGEN
+Bestaande bestanden aangepast: index.html, sitemap.xml, assets/checkout.js, src/worker.js, assets/worker.js.
+Toegevoegd: warhammer-diorama.html, assets/warhammer.css, assets/warhammer.js, assets/warhammer/ foto's.
+Homepagevak Miniature 3D Backdrops vervangen; IKEA-displaypagina behouden.
+Nieuwe pagina bevat twee Shorts, de brede thumbnail, cm/inches, digitale-productuitsluitingen, bestaande consent/GA4-koppeling en juridische/contactlinks.
+
+CONTROLE
+Bestaande product-ID's en bestandskoppelingen vergeleken en behouden. Lokale tests geslaagd voor checkout-sessies, downloadpagina's, ZIP/PDF-types en toegangscontrole voor alle vier producten. Lokale links en alle koopknoppen gecontroleerd. Geen live betaling, R2-toegang of visuele browsertest uitgevoerd. Niets is automatisch gepubliceerd.
